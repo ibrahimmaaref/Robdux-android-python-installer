@@ -178,7 +178,7 @@ class InstallerViewModel(application: Application) : AndroidViewModel(applicatio
                 it.copy(
                     connectionStatus = ConnectionStatus(
                         ftpPort = PortState.CHECKING,
-                        binLoaderPort = PortState.CHECKING,
+                        binLoaderPort = PortState.UNKNOWN,
                         debugPort = PortState.CHECKING,
                         lastCheckedHost = host
                     )
@@ -186,15 +186,13 @@ class InstallerViewModel(application: Application) : AndroidViewModel(applicatio
             }
             appendLog(
                 LogLevel.INFO,
-                "Probing $host (FTP $ftpPort, BinLoader ${RobduxConstants.DEFAULT_BINLOADER_PORT}, " +
-                    "Bridge/Debug ${RobduxConstants.DEFAULT_DEBUG_PORT})..."
+                "Probing $host (FTP $ftpPort & Bridge/Debug ${RobduxConstants.DEFAULT_DEBUG_PORT}; skipping empty probe on BinLoader 9090)..."
             )
             val status = engine.checkAllPorts(host, ftpPort)
             _uiState.update { it.copy(connectionStatus = status) }
             appendLog(
                 if (status.ftpPort == PortState.OPEN) LogLevel.SUCCESS else LogLevel.WARN,
-                "Port check $host -> FTP($ftpPort)=${status.ftpPort}, " +
-                    "BinLoader(9090)=${status.binLoaderPort}, Debug(744)=${status.debugPort}"
+                "Port check $host -> FTP($ftpPort)=${status.ftpPort}, Debug(744)=${status.debugPort} (BinLoader 9090 not probed to protect GoldHEN)"
             )
         }
     }

@@ -32,13 +32,11 @@ class Ps4InstallerEngine(private val context: Context) {
     }
 
     fun checkAllPorts(host: String, ftpPort: Int): ConnectionStatus {
+        // Never send an empty TCP probe to BinLoader (9090): upstream load-abi-bridge.py
+        // requires the first connection to 9090 to carry the actual payload.
         return ConnectionStatus(
             ftpPort = if (isPortOpen(host, ftpPort)) PortState.OPEN else PortState.CLOSED,
-            binLoaderPort = if (isPortOpen(host, RobduxConstants.DEFAULT_BINLOADER_PORT)) {
-                PortState.OPEN
-            } else {
-                PortState.CLOSED
-            },
+            binLoaderPort = PortState.UNKNOWN,
             debugPort = if (isPortOpen(host, RobduxConstants.DEFAULT_DEBUG_PORT)) {
                 PortState.OPEN
             } else {
@@ -240,10 +238,22 @@ class Ps4InstallerEngine(private val context: Context) {
                 SafFileHelper.readUriBytes(context, it.uri, "client-settings.json")
             }
             val settingsBytes = ClientSettingsFetcher.fetchClientSettings(overrideBytes, log)
-            val flagNamesBytes = flagNamesFile?.let {
-                log(LogLevel.INFO, "Using native-flag-names.txt (${it.displayName})")
-                SafFileHelper.readUriBytes(context, it.uri, "native-flag-names.txt")
-            } ?: ByteArray(0)
+            val flagNamesBytes = if (flagNamesFile != null) {
+                log(LogLevel.INFO, "Using custom native-flag-names.txt (${flagNamesFile.displayName})")
+                SafFileHelper.readUriBytes(context, flagNamesFile.uri, "native-flag-names.txt")
+            } else {
+                val bundled = context.assets.open(RobduxConstants.BUNDLED_FLAG_NAMES_ASSET).use { it.readBytes() }
+                log(
+                    LogLevel.INFO,
+                    "Using bundled native-flag-names.txt (${SafFileHelper.formatWithCommas(bundled.size.toLong())} bytes)"
+                )
+                bundled
+            }
+            if (flagNamesBytes.isEmpty()) {
+                throw IllegalArgumentException(
+                    "native-flag-names.txt is empty; Robdux PS4 client_bundle.h requires a non-empty file."
+                )
+            }
             val identityBytes = info.identityDiagnostic.toByteArray(Charsets.US_ASCII)
             val bundleRoot = info.bundleRoot
             val corCtx = currentCoroutineContext()
@@ -384,6 +394,17 @@ class Ps4InstallerEngine(private val context: Context) {
                     checkCancelled = { corCtx.ensureActive() }
                 )
 
+                // Verify every file required by ports/orbis/runtime/client_bundle.h exists with size > 0
+                for (requiredName in RobduxConstants.REQUIRED_BUNDLE_FILES) {
+                    val rSize = ftp.remoteSize("$bundleRoot/$requiredName")
+                    if (rSize == null || rSize <= 0L) {
+                        throw IllegalStateException(
+                            "Incomplete client bundle on PS4: $bundleRoot/$requiredName is missing or empty (size=$rSize)"
+                        )
+                    }
+                }
+                log(LogLevel.SUCCESS, "Verified all 6 required bundle files are non-empty on PS4.")
+
                 // Activate bundle LAST so partial uploads are never selected
                 ftp.uploadBytes(
                     RobduxConstants.ACTIVE_CLIENT_FILE,
@@ -520,7 +541,7 @@ class Ps4InstallerEngine(private val context: Context) {
             onProgress(
                 TransferProgress(
                     phase = "Waiting for port 744",
-                    detail = String.format(Locale.US, "%.1fs / 15.0s", elapsed),
+                    detail = String.format(Locale.US, "%.1fs / 20.0s", elapsed),
                     fraction = ((System.currentTimeMillis() - startMs).toFloat() /
                         RobduxConstants.BRIDGE_POLL_DEADLINE_MS).coerceIn(0f, 1f),
                     isActive = true

@@ -15,7 +15,7 @@ object RobduxConstants {
     const val FTP_TIMEOUT_MS = 30_000
     const val PORT_CHECK_TIMEOUT_MS = 1_000
     const val BINLOADER_CONNECT_TIMEOUT_MS = 10_000
-    const val BRIDGE_POLL_DEADLINE_MS = 15_000L
+    const val BRIDGE_POLL_DEADLINE_MS = 20_000L
     const val BRIDGE_POLL_INTERVAL_MS = 250L
 
     const val TRANSFER_BLOCK_SIZE = 262_144 // 256 KiB, matches Python blocksize=262144
@@ -24,6 +24,18 @@ object RobduxConstants {
     const val REQUIRED_CACERT_PATH = "assets/ssl/cacert.pem"
     const val REQUIRED_CONTENT_PREFIX = "assets/content/"
     const val ASSETS_PREFIX = "assets/"
+
+    const val BUNDLED_FLAG_NAMES_ASSET = "native-flag-names.txt"
+
+    /** Exact files checked with st_size > 0 by ports/orbis/runtime/client_bundle.h */
+    val REQUIRED_BUNDLE_FILES = listOf(
+        "libroblox.so",
+        "assets.apk",
+        "client-settings.json",
+        "native-flag-names.txt",
+        "client-cordial-identity-diagnostic",
+        "assets/ssl/cacert.pem"
+    )
 
     const val CLIENTS_ROOT = "/data/robdux/clients"
     const val ACTIVE_CLIENT_FILE = "/data/robdux-active-client"
