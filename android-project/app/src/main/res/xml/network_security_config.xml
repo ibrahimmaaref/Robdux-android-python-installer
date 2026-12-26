@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Allows plain TCP/FTP/HTTP traffic to local LAN hosts (PS4 GoldHEN FTP 2121,
+    BinLoader 9090, Debug/ABI Bridge 744) while keeping HTTPS enforced for Roblox CDN.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">roblox.com</domain>
+    </domain-config>
+</network-security-config>

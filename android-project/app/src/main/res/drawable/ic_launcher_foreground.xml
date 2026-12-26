@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer rotated square motif with hollow center -->
+    <path
+        android:fillColor="#66E0FF"
+        android:pathData="M54,22 L86,54 L54,86 L22,54 Z M54,43 L43,54 L54,65 L65,54 Z" />
+    <!-- Upload arrow bar -->
+    <path
+        android:fillColor="#1F6FEB"
+        android:pathData="M50,47 L58,47 L58,61 L50,61 Z" />
+</vector>

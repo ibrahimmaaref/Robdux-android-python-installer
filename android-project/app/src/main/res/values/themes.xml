@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.RobduxPS4Installer" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#111622</item>
+        <item name="android:statusBarColor">#111622</item>
+        <item name="android:navigationBarColor">#111622</item>
+    </style>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "ROBDUX PS4 Installer",
+  "description": "Complete native Kotlin & Jetpack Compose Android project for ROBDUX PS4 Installer with browser-side APK inspection, FastFlags fetch, source explorer, and downloadable Android Studio ZIP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
